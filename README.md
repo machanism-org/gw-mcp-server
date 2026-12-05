@@ -94,23 +94,23 @@ The packaged jar can be used as either a STDIO MCP server or an HTTP MCP server.
 Run in STDIO mode (the default when `--port` is omitted):
 
 ```bash
-java -jar gw-mcp-server-1.4.2.jar
+java -jar gw-mcp-server-1.5.1-SNAPSHOT.jar
 ```
 
 Run in HTTP stateless mode on port `45000`:
 
 ```bash
-java -jar gw-mcp-server-1.4.2.jar --port 45000
+java -jar gw-mcp-server-1.5.1-SNAPSHOT.jar --port 45000
 ```
 
 Run in HTTP streamable-session mode with a project directory and configuration file:
 
 ```bash
-java -jar gw-mcp-server-1.4.2.jar \
+java -jar gw-mcp-server-1.5.1-SNAPSHOT.jar \
   --projectDir /path/to/project \
   --config /path/to/mcp.properties \
   --name gw-mcp-server \
-  --version 1.4.2 \
+  --version 1.5.1-SNAPSHOT \
   --port 45000 \
   --session
 ```
@@ -118,7 +118,7 @@ java -jar gw-mcp-server-1.4.2.jar \
 The same HTTP transports can be started from a Maven build with the MCP Server Maven Plugin. Use `stateless` for stateless HTTP:
 
 ```bash
-mvn org.machanism.machai:mcp-server-maven-plugin:1.4.2:stateless \
+mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:stateless \
   -Dmcp.port=45000 \
   -Dmcp.config=/path/to/mcp.properties
 ```
@@ -126,7 +126,7 @@ mvn org.machanism.machai:mcp-server-maven-plugin:1.4.2:stateless \
 Use `streamable` when the client requires streamable HTTP sessions:
 
 ```bash
-mvn org.machanism.machai:mcp-server-maven-plugin:1.4.2:streamable \
+mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:streamable \
   -Dmcp.port=45000 \
   -Dmcp.config=/path/to/mcp.properties
 ```
@@ -153,6 +153,7 @@ See the [Machai MCP Server CLI documentation](https://machai.machanism.org/macha
 
 - Java 17 or newer.
 - Maven, if building the project from source.
+- A writable directory configured by the `MACHANISM_PACK_DIR` environment variable when building the assembled release jar with the `pack` profile.
 - An MCP-compatible client such as Claude Desktop, MCP Inspector, CodeMie Code, or another STDIO/HTTP MCP client.
 - Required environment variables, credentials, model names, and service configuration for the selected Ghostwriter, Bindex, and AI-provider tools.
 - Network access and an available TCP port when running in HTTP mode.
@@ -163,7 +164,7 @@ See the [Machai MCP Server CLI documentation](https://machai.machanism.org/macha
 Run the MCP Server Maven Plugin to start a stateless HTTP server for the current Maven project:
 
 ```bash
-mvn org.machanism.machai:mcp-server-maven-plugin:1.4.2:stateless \
+mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:stateless \
   -Dmcp.port=45000 \
   -Dmcp.config=/path/to/mcp.properties
 ```
@@ -183,7 +184,7 @@ mvn -Ppack clean install
 Start the server after downloading the release jar or running `mvn -Ppack clean install` (the assembly is written to the release directory configured by `MACHANISM_PACK_DIR`):
 
 ```bash
-java -jar gw-mcp-server-1.4.2.jar --port 45000 --projectDir /path/to/project
+java -jar gw-mcp-server-1.5.1-SNAPSHOT.jar --port 45000 --projectDir /path/to/project
 ```
 
 ### Typical Workflow

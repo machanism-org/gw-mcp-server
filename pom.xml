@@ -19,9 +19,9 @@
 	<description>
 		Ghostwriter MCP Server is an executable Java 17 Model Context Protocol
 		(MCP) server that combines Ghostwriter's project-aware code-assistance
-		workflows with Bindex Core's metadata retrieval, registration, and library
-		recommendation capabilities, exposed through the Machai MCP Server runtime
-		over STDIO or HTTP.
+		workflows with Bindex Core's metadata retrieval, registration, schema, and
+		library-recommendation capabilities. It runs through the Machai MCP Server
+		runtime over STDIO or HTTP.
 	</description>
 
 	<profiles>
