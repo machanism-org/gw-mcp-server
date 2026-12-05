@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/machanism-org/bindex-core/refs/heads/main/src/main/resources/schema/bindex-schema-v2.json",
-  "id": "org.machanism.machai:gw-mcp-server:1.4.3",
+  "id": "org.machanism.machai:gw-mcp-server:1.5.0",
   "name": "org.machanism.machai:gw-mcp-server",
-  "version": "1.4.3",
-  "description": "Ghostwriter MCP Server is an executable Java 17 Model Context Protocol server that exposes Ghostwriter project-aware code assistance and Bindex Core metadata retrieval, registration, semantic discovery, and library recommendation workflows to MCP clients. The Maven artifact org.machanism.machai:gw-mcp-server is packaged as a runnable JAR whose entry point is org.machanism.machai.mcp.server.McpServer. It supports STDIO by default, HTTP with --port, and streamable HTTP sessions with --session. The server accepts runtime configuration for project directory, advertised server name and version, and properties files. Ghostwriter model-assisted workflows can use the Machai GenAI Client provider layer, including OpenAI, Anthropic, and CodeMie, while local Tools and None providers support tool callbacks or no-op operation. Provider credentials and model selection are configured externally; this module's bundled properties specify Maven-filtered server name and version and gw.properties as the additional configuration file. The project depends on Ghostwriter, Bindex Core, and Machai MCP Server at the project version and targets Java 17.",
+  "version": "1.5.0",
+  "description": "Ghostwriter MCP Server is an executable Java 17 Model Context Protocol server packaging Ghostwriter project-aware code assistance and developer automation together with Bindex Core metadata retrieval, registration, schema access and semantic library recommendations. The Machai MCP Server runtime discovers functional tools supplied by its dependencies and exposes them to MCP clients over local STDIO, stateless HTTP or streamable HTTP sessions. Ghostwriter workflows include file and command operations, reusable Acts, project context, guidance processing and web access. Model-assisted workflows can use OpenAI, Anthropic or CodeMie via the Machai GenAI Client; Tools and None provide local callback and no-op modes. The pack Maven profile assembles a runnable JAR with merged service registrations; the regular Maven JAR is not the assembled distribution. Provider settings and credentials are supplied externally.",
   "authors": [
     {
       "name": "Viktor Tovstyi",
@@ -19,6 +19,7 @@
       "AI-assisted software development",
       "Developer automation",
       "Project-aware code assistance",
+      "Workflow and Act execution",
       "Library metadata retrieval and registration",
       "Semantic library discovery and recommendation",
       "Generative AI provider integration"
@@ -29,155 +30,98 @@
         "version": "17"
       }
     ],
-    "layers": [
-      "Adapters",
-      "Infrastructure"
-    ],
+    "layers": ["Adapters", "Infrastructure"],
     "usageContext": [
       "Local STDIO MCP client integration",
-      "Remote HTTP MCP client integration",
-      "Streamable HTTP MCP sessions",
-      "AI-assisted development workflows",
+      "Stateless HTTP and streamable HTTP MCP clients",
+      "Project file, command and guidance workflows",
       "Maven-based Java projects",
       "Bindex metadata discovery and registration",
-      "Standalone runnable Java application"
+      "Standalone Java application"
     ],
-    "targetEnvironment": [
-      "Java"
-    ],
-    "integrations": [
-      "Model Context Protocol clients",
-      "OpenAI",
-      "Anthropic",
-      "CodeMie"
-    ]
+    "targetEnvironment": ["Java"],
+    "integrations": ["OpenAI", "Anthropic", "CodeMie"]
   },
-  "constructors": [
-    {
-      "package": "org.machanism.machai.mcp.server",
-      "signature": "public org.machanism.machai.mcp.server.McpServer()",
-      "description": "Creates the MCP server entry-point object. Operational startup is normally performed through the static main method in the assembled executable JAR, which initializes the server runtime and selected transport.",
-      "examples": [
-        {
-          "snippet": "org.machanism.machai.mcp.server.McpServer server = new org.machanism.machai.mcp.server.McpServer();",
-          "description": "Creates the entry-point object. For normal MCP deployment, run the assembled JAR so the runtime initializes and manages the chosen transport."
-        }
-      ]
-    }
-  ],
+  "constructors": [],
   "features": [
     {
       "package": "org.machanism.machai.mcp.server",
       "name": "main",
       "signature": "public static void main(java.lang.String[] args) throws java.lang.Exception",
-      "description": "Starts the unified Ghostwriter and Bindex MCP tool server. With no port option, the server uses STDIO; -p or --port selects HTTP mode; -s or --session enables streamable HTTP sessions.",
+      "description": "Dependency-provided server entry point used by the assembled release JAR. It selects STDIO by default, stateless HTTP with --port, or streamable HTTP when --port and --session are both supplied. It loads configuration and discovers the packaged functional tools.",
       "examples": [
         {
-          "snippet": "java -jar target/gw-mcp-server-1.4.3.jar --projectDir . --name ghostwriter-local",
-          "description": "Starts a named server in STDIO mode for a local MCP client and supplies the current directory as the project context."
-        },
-        {
-          "snippet": "java -jar target/gw-mcp-server-1.4.3.jar --projectDir . --port 45000 --session",
-          "description": "Starts a streamable HTTP MCP server on port 45000 for an HTTP-capable MCP client."
-        }
-      ]
-    },
-    {
-      "package": "org.machanism.machai.mcp.server",
-      "name": "getConfigurator",
-      "signature": "public static org.machanism.macha.core.commons.configurator.PropertiesConfigurator getConfigurator(java.lang.String configFile) throws java.io.IOException",
-      "description": "Creates the properties configurator and loads the requested configuration file. A null configFile uses the default MCP configuration and tolerates its absence; an explicitly requested unreadable file causes java.io.IOException.",
-      "examples": [
-        {
-          "snippet": "org.machanism.macha.core.commons.configurator.PropertiesConfigurator configurator = org.machanism.machai.mcp.server.McpServer.getConfigurator(\"gw.properties\");",
-          "description": "Loads an explicitly named server properties file before startup. Keep provider credentials in a protected configuration file or environment settings rather than source control."
+          "snippet": "java -jar ./machai/gw-mcp-server/releases/gw-mcp-server-1.5.0.jar --projectDir . --port 45000 --session",
+          "description": "After building with the pack profile and setting MACHANISM_PACK_DIR to the project root, start the server with streamable HTTP sessions and the current project as context."
         }
       ]
     }
   ],
   "customizations": [
     {
-      "name": "MCP command-line transport and server options",
-      "package": "org.machanism.machai.mcp.server",
-      "description": "Use -p or --port to select HTTP mode, -s or --session to enable streamable HTTP, -d or --projectDir to provide a project path, -n or --name to set the advertised server name, -v or --version to set the advertised version, -c or --config to select a properties file, and -h or --help for usage information. Without a port, the server uses STDIO.",
+      "name": "MCP transport and server options",
       "type": "command-line options",
+      "description": "Use --projectDir to select project context, --config for an explicit readable properties file, --name and --version to set advertised metadata, --port to enable HTTP and --session for streamable HTTP. Without --port the server uses STDIO. A relative configuration path is resolved against the supplied project directory.",
       "examples": [
         {
-          "snippet": "java -jar target/gw-mcp-server-1.4.3.jar -d . -n ghostwriter -p 45000 -s",
-          "description": "Supplies the project directory and server name, then starts streamable HTTP mode on port 45000."
+          "snippet": "java -jar ./machai/gw-mcp-server/releases/gw-mcp-server-1.5.0.jar --projectDir . --config gw.properties --port 45000 --session",
+          "description": "Use a project-relative properties file and serve MCP over streamable HTTP on port 45000."
         }
       ]
     },
     {
-      "name": "Ghostwriter AI provider and model configuration",
-      "description": "Configure provider selection with the provider-qualified gw.model property, for example OpenAI:gpt-4o-mini or Anthropic:MODEL, and provide the matching provider credentials via secure runtime configuration or environment. OpenAI uses OPENAI_API_KEY and may use OPENAI_BASE_URL; Anthropic uses ANTHROPIC_API_KEY and may use ANTHROPIC_BASE_URL; CodeMie uses GENAI_USERNAME and GENAI_PASSWORD with optional AUTH_URL. The module does not declare a default AI model in its bundled server properties.",
+      "name": "Ghostwriter provider and model",
       "type": "configuration property",
+      "description": "Set gw.model to a provider-qualified model, for example OpenAI:gpt-4o-mini. Direct OpenAI access requires OPENAI_API_KEY and can use OPENAI_BASE_URL; Anthropic requires ANTHROPIC_API_KEY and can use ANTHROPIC_BASE_URL; CodeMie requires GENAI_USERNAME and GENAI_PASSWORD and can use AUTH_URL. Tools:yaml supports local registered callbacks and None:log or None:disabled provides no-op modes. This module's bundled properties do not specify a model.",
       "examples": [
         {
           "snippet": "gw.model=OpenAI:gpt-4o-mini",
-          "description": "Selects an OpenAI model for Ghostwriter requests; configure OPENAI_API_KEY outside source control and confirm the model is available to the account."
+          "description": "Put the model selection in a protected gw.properties file and provide OPENAI_API_KEY separately through the environment. Select a model available to your account."
         }
       ]
     },
     {
-      "name": "Additional server configuration file",
-      "description": "The bundled mcp-server.properties selects gw.properties as custom_configuration. Use the runtime config option to load server properties and keep secrets outside committed project files.",
-      "type": "configuration file",
-      "examples": [
-        {
-          "snippet": "java -jar target/gw-mcp-server-1.4.3.jar --config gw.properties",
-          "description": "Starts the server with an explicitly selected properties file, which must be readable."
-        }
-      ]
+      "name": "Functional tool selection",
+      "type": "configuration property",
+      "description": "The Machai runtime can restrict discovered tool names using enabledTools in its properties configuration. The bundled mcp-server.properties selects gw.properties as the additional configuration file."
     }
   ],
   "examples": [
     {
-      "name": "Build, configure, and launch a local STDIO MCP server",
+      "name": "Build, configure and launch the STDIO server on Windows",
       "steps": [
-        "Install Java 17 and Maven.",
-        "From the project root, build and install the runnable artifact with mvn clean install -Ppack.",
-        "Create a protected gw.properties file to select a provider using gw.model=OpenAI:gpt-4o-mini, and configure the required OPENAI_API_KEY as an environment variable; do not commit credentials.",
-        "Configure an MCP client to launch java -jar target/gw-mcp-server-1.4.3.jar --projectDir . --config gw.properties.",
-        "Start the MCP client; without a port option, the server communicates over standard input and output.",
-        "Use the client's discovered Ghostwriter project workflows or Bindex metadata workflows for the selected project."
+        "Install a Java 17 or newer JDK and Maven, and obtain the project source.",
+        "From the project root in Windows Command Prompt run set MACHANISM_PACK_DIR=. and then mvn -Ppack install. The profile creates the dependency-inclusive release JAR at ./machai/gw-mcp-server/releases/gw-mcp-server-1.5.0.jar, not at target/gw-mcp-server-1.5.0.jar.",
+        "Create ./gw.properties containing gw.model=OpenAI:gpt-4o-mini and set OPENAI_API_KEY securely in the environment inherited by the client. Do not commit credentials.",
+        "Configure the MCP client to launch java with arguments -jar, ./machai/gw-mcp-server/releases/gw-mcp-server-1.5.0.jar, --projectDir, ., --config and gw.properties, with the project root as its working directory. Use a suitable absolute JAR path if the client starts elsewhere.",
+        "Start the client. The server uses STDIO because no port was supplied. Discover the Ghostwriter and Bindex tools and use them to inspect the project or retrieve library metadata."
       ],
-      "description": "A practical local-process setup for an IDE or AI assistant using STDIO transport and a configured generative-AI provider."
+      "description": "Installs the assembled application from source, configures an AI provider and connects an MCP client through standard input and output."
     },
     {
-      "name": "Run a streamable HTTP MCP server",
+      "name": "Run a streamable HTTP server",
       "steps": [
-        "Build the runnable release artifact with mvn clean install -Ppack.",
-        "Prepare a protected properties file and provider credentials if model-assisted workflows are required.",
-        "Start the server with java -jar target/gw-mcp-server-1.4.3.jar --projectDir . --config gw.properties --port 45000 --session.",
-        "Configure an HTTP-capable MCP client to connect to the host and port where the server is listening.",
-        "Connect the client and invoke the advertised Ghostwriter or Bindex tools for the target project."
+        "Install Java 17 or newer and build the assembled JAR from the project root: in Windows Command Prompt run set MACHANISM_PACK_DIR=. followed by mvn -Ppack install.",
+        "Create ./gw.properties with a supported gw.model setting and supply the selected provider credentials through protected environment settings if model-assisted workflows are needed.",
+        "Run java -jar ./machai/gw-mcp-server/releases/gw-mcp-server-1.5.0.jar --projectDir . --config gw.properties --port 45000 --session.",
+        "Connect an HTTP-capable MCP client to http://localhost:45000/mcp, discover the tools and invoke a Ghostwriter workflow or Bindex metadata lookup."
       ],
-      "description": "Deploys the MCP server over HTTP with streamable sessions enabled."
-    },
-    {
-      "name": "Declare the server artifact in a Maven application",
-      "configuration": "<dependency><groupId>org.machanism.machai</groupId><artifactId>gw-mcp-server</artifactId><version>1.4.3</version></dependency>",
-      "steps": [
-        "Add the dependency configuration to the application's pom.xml.",
-        "Resolve the artifact from Maven Central or make it available in the local Maven repository.",
-        "When embedding is intentional, invoke org.machanism.machai.mcp.server.McpServer.main from the hosting application; otherwise use the standalone runnable JAR for process isolation."
-      ],
-      "description": "Shows installation through Maven for applications that intentionally embed the server entry point."
+      "description": "Builds and configures the server and exposes session-oriented MCP over HTTP. Omit --session for stateless HTTP."
     }
   ],
   "dependencies": [
-    "org.machanism.machai:ghostwriter:1.4.3",
-    "org.machanism.machai:bindex-core:1.4.3",
-    "org.machanism.machai:machai-mcp-server:1.4.3"
+    "org.machanism.machai:ghostwriter:1.5.0",
+    "org.machanism.machai:bindex-core:1.5.0",
+    "org.machanism.machai:machai-mcp-server:1.5.0",
+    "org.slf4j:slf4j-api:2.0.17"
   ],
   "location": {
     "repositoryType": "Maven",
-    "repositoryUrl": "https://central.sonatype.com/artifact/org.machanism.machai/gw-mcp-server",
+    "repositoryUrl": "https://repo.maven.apache.org/maven2/",
     "coordinates": {
       "group": "org.machanism.machai",
       "artifactId": "gw-mcp-server",
-      "version": "1.4.3",
+      "version": "1.5.0",
       "extension": "jar"
     }
   }
